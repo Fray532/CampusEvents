@@ -12,17 +12,22 @@ namespace CampusEvents.Controllers;
 public class AdminUsersController : Controller
 {
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly ILogger<AdminUsersController> _logger;
 
-    public AdminUsersController(UserManager<ApplicationUser> userManager)
+    public AdminUsersController(
+        UserManager<ApplicationUser> userManager,
+        ILogger<AdminUsersController> logger)
     {
         _userManager = userManager;
+        _logger = logger;
     }
 
     [HttpGet]
     public async Task<IActionResult> Index()
     {
         var users = await _userManager.Users.AsNoTracking()
-            .OrderBy(user => user.Email).ToListAsync();
+            .OrderBy(user => user.Email)
+            .ToListAsync();
 
         var organizers = await _userManager.GetUsersInRoleAsync(RoleNames.Organizer);
 
@@ -66,6 +71,14 @@ public class AdminUsersController : Controller
             return RedirectToAction(nameof(Index));
         }
 
+        _logger.LogInformation(
+            "Security action {Action} by {ActorId} on User/{TargetId}: {Outcome}; trace {TraceId}",
+            "OrganizerGrant",
+            _userManager.GetUserId(User),
+            user.Id,
+            "Succeeded",
+            HttpContext.TraceIdentifier);
+
         TempData["StatusMessage"] = $"Organizer access was granted to {user.DisplayName}.";
 
         return RedirectToAction(nameof(Index));
@@ -97,6 +110,14 @@ public class AdminUsersController : Controller
 
             return RedirectToAction(nameof(Index));
         }
+
+        _logger.LogInformation(
+            "Security action {Action} by {ActorId} on User/{TargetId}: {Outcome}; trace {TraceId}",
+            "OrganizerRemove",
+            _userManager.GetUserId(User),
+            user.Id,
+            "Succeeded",
+            HttpContext.TraceIdentifier);
 
         TempData["StatusMessage"] = $"Organizer access was removed from {user.DisplayName}.";
 

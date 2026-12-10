@@ -3,6 +3,7 @@ using CampusEvents.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace CampusEvents.Controllers;
 
@@ -11,7 +12,9 @@ public class AccountController : Controller
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly SignInManager<ApplicationUser> _signInManager;
 
-    public AccountController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager)
+    public AccountController(
+        UserManager<ApplicationUser> userManager,
+        SignInManager<ApplicationUser> signInManager)
     {
         _userManager = userManager;
         _signInManager = signInManager;
@@ -26,6 +29,7 @@ public class AccountController : Controller
 
     [HttpPost]
     [AllowAnonymous]
+    [EnableRateLimiting("account-post")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Register(RegisterViewModel model)
     {
@@ -46,6 +50,7 @@ public class AccountController : Controller
         if (result.Succeeded)
         {
             TempData["AccountNotice"] = "Account created. Sign in to continue.";
+
             return RedirectToAction("Index", "Events");
         }
 
@@ -69,6 +74,7 @@ public class AccountController : Controller
 
     [HttpPost]
     [AllowAnonymous]
+    [EnableRateLimiting("account-post")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Login(LoginViewModel model)
     {
@@ -77,7 +83,8 @@ public class AccountController : Controller
             return View(model);
         }
 
-        var result = await _signInManager.PasswordSignInAsync(model.Email, model.Password, false, false);
+        var result = await _signInManager.PasswordSignInAsync(
+            model.Email, model.Password, false, false);
 
         if (result.Succeeded)
         {
@@ -109,6 +116,7 @@ public class AccountController : Controller
     public IActionResult AccessDenied()
     {
         Response.StatusCode = StatusCodes.Status403Forbidden;
+
         return View();
     }
 }

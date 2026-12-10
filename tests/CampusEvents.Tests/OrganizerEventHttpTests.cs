@@ -17,7 +17,7 @@ using Xunit;
 
 namespace CampusEvents.Tests;
 
-public class OrganizerEventHttpTests
+public partial class OrganizerEventHttpTests
 {
     private const string OwnerEmail = "owner@example.test";
     private const string OtherEmail = "other@example.test";
