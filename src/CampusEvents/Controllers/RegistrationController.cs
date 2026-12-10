@@ -16,8 +16,11 @@ public class RegistrationsController : Controller
     private readonly RegistrationService _registrationService;
     private readonly TimeProvider _timeProvider;
 
-    public RegistrationsController(ApplicationDbContext context, UserManager<ApplicationUser> userManager,
-        RegistrationService registrationService, TimeProvider timeProvider)
+    public RegistrationsController(
+        ApplicationDbContext context,
+        UserManager<ApplicationUser> userManager,
+        RegistrationService registrationService,
+        TimeProvider timeProvider)
     {
         _context = context;
         _userManager = userManager;
@@ -36,7 +39,8 @@ public class RegistrationsController : Controller
             return Challenge();
         }
 
-        var result = await _registrationService.TryRegisterAsync(currentUser.Id, id);
+        var result = await _registrationService.TryRegisterAsync(
+            currentUser.Id, id);
 
         switch (result)
         {
@@ -45,15 +49,19 @@ public class RegistrationsController : Controller
                 break;
 
             case RegistrationAttemptStatus.Duplicate:
-                TempData["ErrorMessage"] = "You are already registered for this Event.";
+                TempData["ErrorMessage"] =
+                    "You are already registered for this Event.";
                 break;
 
             case RegistrationAttemptStatus.Full:
-                TempData["ErrorMessage"] = "No places are currently available.";
+                TempData["ErrorMessage"] =
+                    "No places are currently available.";
                 break;
 
             case RegistrationAttemptStatus.Unavailable:
-                TempData["ErrorMessage"] = "Registration is unavailable for this Event.";
+                TempData["ErrorMessage"] =
+                    "Registration is unavailable for this Event.";
+
                 return RedirectToAction("Index", "Events");
 
             case RegistrationAttemptStatus.EventNotFound:
@@ -73,7 +81,8 @@ public class RegistrationsController : Controller
             return Challenge();
         }
 
-        var registrations = await _context.Registrations.AsNoTracking()
+        var registrations = await _context.Registrations
+            .AsNoTracking()
             .Include(registration => registration.Event)
             .ThenInclude(eventItem => eventItem.Category)
             .Where(registration => registration.UserId == currentUser.Id)
@@ -94,17 +103,54 @@ public class RegistrationsController : Controller
             return Challenge();
         }
 
-        var registration = await _context.Registrations.Include(registration => registration.Event)
-            .FirstOrDefaultAsync(registration => registration.Id == id && registration.UserId == currentUser.Id);
+        var target = await _context.Registrations
+            .AsNoTracking()
+            .Where(item =>
+                item.Id == id &&
+                item.UserId == currentUser.Id)
+            .Select(item => new
+            {
+                item.EventId
+            })
+            .SingleOrDefaultAsync();
 
-        if (registration is null)
+        if (target is null)
         {
             return NotFound();
         }
 
-        if (registration.Event.StartDateTime <= _timeProvider.GetLocalNow().DateTime)
+        await using var transaction =
+            await _context.Database.BeginTransactionAsync();
+
+        var eventItem = await EventWriteLock.LoadAsync(
+            _context, target.EventId);
+
+        if (eventItem is null)
         {
-            TempData["ErrorMessage"] = "A Registration can be cancelled only before the Event begins.";
+            await transaction.RollbackAsync();
+
+            return NotFound();
+        }
+
+        var registration =
+            await _context.Registrations.SingleOrDefaultAsync(item =>
+                item.Id == id &&
+                item.UserId == currentUser.Id &&
+                item.EventId == eventItem.Id);
+
+        if (registration is null)
+        {
+            await transaction.RollbackAsync();
+
+            return NotFound();
+        }
+
+        if (eventItem.StartDateTime <= _timeProvider.GetLocalNow().DateTime)
+        {
+            await transaction.RollbackAsync();
+
+            TempData["ErrorMessage"] =
+                "A Registration can be cancelled only before the Event begins.";
 
             return RedirectToAction(nameof(Mine));
         }
@@ -112,8 +158,10 @@ public class RegistrationsController : Controller
         _context.Registrations.Remove(registration);
 
         await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
 
-        TempData["StatusMessage"] = "Your Registration was cancelled and the place is available again.";
+        TempData["StatusMessage"] =
+            "Your Registration was cancelled and the place is available again.";
 
         return RedirectToAction(nameof(Mine));
     }

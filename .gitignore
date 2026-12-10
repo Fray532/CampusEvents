@@ -480,3 +480,8 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+artifacts/
+publish/
+test-results/
+cems-release.zip
