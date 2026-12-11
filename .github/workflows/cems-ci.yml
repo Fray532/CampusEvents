@@ -3,6 +3,8 @@
 name: CEMS CI
 
 on:
+  push:
+    branches: [lesson-09]
   pull_request:
     branches: [main]
   workflow_dispatch:
