@@ -23,3 +23,16 @@ Stop promotion if a required build, test, migration or health check fails.
 
 Use the previously approved compatible release when rollback is authorized.
 Database recovery requires a separately approved recovery procedure.
+
+## Lesson 10 - Deployment Procedure
+
+1. Build and test the application.
+2. Generate the EF Core migration script.
+3. Apply the script to the hosted SQL Server database.
+4. Configure the runtime database user.
+5. Configure production environment variables.
+6. Publish the application in Release configuration.
+7. Create and upload the deployment ZIP.
+8. Extract the application into wwwroot.
+9. Restart the hosted application.
+10. Verify the public website.

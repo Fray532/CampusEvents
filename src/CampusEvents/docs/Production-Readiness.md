@@ -86,3 +86,14 @@ confirmed before production deployment.
 
 Production host configuration, recovery targets, retention policy
 and deployment approval remain pending.
+
+## Lesson 10 - Hosting Configuration
+
+- Hosting plan: MonsterASP.NET Free
+- Runtime: .NET 10
+- Database: Microsoft SQL Server
+- Environment: Production
+- Runtime database permissions: Read+Write
+- Connection string: Protected environment variable
+- HTTPS certificate: Pending activation
+- Production account bootstrap: Pending verification

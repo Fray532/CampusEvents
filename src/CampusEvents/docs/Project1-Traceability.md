@@ -51,3 +51,15 @@
 - Dependency vulnerability audit: Pending
 
 Deployment and live verification are pending for Lesson 10.
+
+## Lesson 10 - Deployment Evidence
+
+- Hosting provider: MonsterASP.NET
+- Deployment method: Manual ZIP deployment
+- Application URL: http://campusevent-fray.runasp.net/
+- Database migrations: Successfully applied
+- Database tables: 11
+- Public website: Accessible
+- HTTPS verification: Pending
+- Authenticated workflow verification: Pending
+- AC-012: PARTIAL

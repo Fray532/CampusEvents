@@ -39,3 +39,14 @@ and accesses a foreign Event registration roster.
 - Environment: Pending
 - Observations: NOT EXECUTED
 - Outcome: Pending
+
+## Lesson 10 - Hosting Recovery
+
+If the hosted application fails:
+
+1. Review the hosting application logs.
+2. Verify the database connection configuration.
+3. Check the database migration history.
+4. Restart the hosted application.
+5. Redeploy the previously verified Release package if necessary.
+6. Verify application functionality and database persistence.
